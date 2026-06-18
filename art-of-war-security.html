@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Art of War &amp; the Security Landscape</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&family=Noto+Serif+SC:wght@400;700&display=swap');
+
+    :root {
+      --bg:          #0d0d0f;
+      --bg-2:        #111116;
+      --bg-card:     #16161d;
+      --border:      #2a2a36;
+      --border-dim:  #1e1e28;
+      --gold:        #c9a84c;
+      --gold-dim:    #7a612a;
+      --gold-glow:   rgba(201, 168, 76, 0.08);
+      --red:         #c0392b;
+      --red-dim:     #7a1e14;
+      --text:        #e8e6df;
+      --text-dim:    #8a8880;
+      --text-muted:  #555360;
+      --accent-blue: #4a8fa8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-size: 19px;
+      line-height: 1.75;
+      min-height: 100vh;
+    }
+
+    /* ── Noise texture overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4rem 2rem;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 40%, rgba(201,168,76,0.07) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 40% at 20% 80%, rgba(192,57,43,0.05) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .hero-kanji {
+      font-family: 'Noto Serif SC', serif;
+      font-size: clamp(4rem, 12vw, 9rem);
+      color: var(--gold-dim);
+      opacity: 0.18;
+      letter-spacing: 0.3em;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      white-space: nowrap;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .hero-content { position: relative; z-index: 1; }
+
+    .hero-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.5rem;
+      opacity: 0.85;
+    }
+
+    .hero h1 {
+      font-family: 'Crimson Pro', serif;
+      font-weight: 300;
+      font-size: clamp(2.4rem, 6vw, 5rem);
+      line-height: 1.15;
+      color: var(--text);
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      color: var(--gold);
+    }
+
+    .hero-sub {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      color: var(--text-dim);
+      font-weight: 300;
+      max-width: 560px;
+      margin: 0 auto 3rem;
+      font-style: italic;
+    }
+
+    .hero-divider {
+      width: 80px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 0 auto;
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      opacity: 0.4;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .scroll-hint::after {
+      content: '';
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(180deg, var(--gold-dim), transparent);
+    }
+
+    /* ── Layout ── */
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    /* ── Chapter nav ── */
+    .chapter-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(13, 13, 15, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-dim);
+      padding: 0.85rem 2rem;
+    }
+
+    .chapter-nav-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .chapter-nav-inner::-webkit-scrollbar { display: none; }
+
+    .nav-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    .nav-links a {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--gold); }
+
+    /* ── Sections ── */
+    .section {
+      padding: 5rem 0;
+      border-bottom: 1px solid var(--border-dim);
+      position: relative;
+      z-index: 1;
+    }
+
+    .section:last-child { border-bottom: none; }
+
+    /* ── Chapter header ── */
+    .chapter-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.5rem;
+      margin-bottom: 3.5rem;
+    }
+
+    .chapter-num {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 3.5rem;
+      color: var(--gold-dim);
+      opacity: 0.35;
+      line-height: 1;
+      flex-shrink: 0;
+      margin-top: 0.2rem;
+    }
+
+    .chapter-titles { flex: 1; }
+
+    .chapter-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.6rem;
+      opacity: 0.9;
+    }
+
+    .chapter-title {
+      font-family: 'Crimson Pro', serif;
+      font-weight: 300;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    .chapter-title em { font-style: italic; color: var(--gold); }
+
+    /* ── Sub-headings ── */
+    h3 {
+      font-family: 'Crimson Pro', serif;
+      font-size: 1.45rem;
+      font-weight: 600;
+      color: var(--text);
+      margin: 2.5rem 0 1rem;
+    }
+
+    h3 .h3-marker {
+      display: inline-block;
+      width: 18px;
+      height: 2px;
+      background: var(--gold);
+      vertical-align: middle;
+      margin-right: 0.7rem;
+      position: relative;
+      top: -2px;
+    }
+
+    /* ── Prose ── */
+    p {
+      color: var(--text);
+      margin-bottom: 1.4rem;
+      font-weight: 300;
+    }
+
+    p:last-child { margin-bottom: 0; }
+
+    strong {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* ── Sun Tzu quotes ── */
+    .quote {
+      position: relative;
+      margin: 2.5rem 0;
+      padding: 1.6rem 2rem 1.6rem 2.5rem;
+      background: var(--gold-glow);
+      border-left: 2px solid var(--gold-dim);
+    }
+
+    .quote::before {
+      content: '\201C';
+      font-family: 'Crimson Pro', serif;
+      font-size: 4rem;
+      color: var(--gold-dim);
+      opacity: 0.4;
+      position: absolute;
+      top: -0.5rem;
+      left: 0.6rem;
+      line-height: 1;
+    }
+
+    .quote p {
+      font-style: italic;
+      font-size: 1.1rem;
+      color: var(--text);
+      margin: 0;
+      padding-left: 0.5rem;
+    }
+
+    .quote-attr {
+      display: block;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-top: 0.8rem;
+      padding-left: 0.5rem;
+      opacity: 0.8;
+    }
+
+    /* ── Five Factors table ── */
+    .factors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      margin: 2rem 0;
+      overflow: hidden;
+    }
+
+    .factor {
+      background: var(--bg-card);
+      padding: 1.4rem 1.2rem;
+    }
+
+    .factor-name {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.6rem;
+    }
+
+    .factor-kanji {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.8rem;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+
+    .factor-desc {
+      font-size: 0.9rem;
+      color: var(--text-dim);
+      font-style: italic;
+    }
+
+    /* ── Divider ── */
+    .section-rule {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      margin: 3rem 0;
+    }
+
+    .section-rule::before,
+    .section-rule::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border-dim);
+    }
+
+    .section-rule-sym {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.2rem;
+      color: var(--gold-dim);
+      opacity: 0.5;
+    }
+
+    /* ── Shift panel ── */
+    .shift-panel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      margin: 2.5rem 0;
+      overflow: hidden;
+    }
+
+    .shift-col {
+      background: var(--bg-card);
+      padding: 2rem;
+    }
+
+    .shift-col-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 1px solid var(--border-dim);
+    }
+
+    .shift-col-label.pre { color: var(--accent-blue); }
+    .shift-col-label.post { color: var(--red); }
+
+    .shift-col ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .shift-col ul li {
+      font-size: 0.95rem;
+      color: var(--text-dim);
+      padding-left: 1.2rem;
+      position: relative;
+    }
+
+    .shift-col ul li::before {
+      content: '—';
+      position: absolute;
+      left: 0;
+      color: var(--text-muted);
+    }
+
+    /* ── Principles ── */
+    .principle {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      padding: 2rem 2.2rem;
+      margin-bottom: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .principle::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: linear-gradient(180deg, var(--gold), var(--gold-dim));
+    }
+
+    .principle-num {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.5rem;
+    }
+
+    .principle h4 {
+      font-family: 'Crimson Pro', serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 1rem;
+    }
+
+    .principle p {
+      font-size: 0.97rem;
+      color: var(--text-dim);
+      margin-bottom: 0.8rem;
+    }
+
+    .principle ul {
+      padding-left: 1.2rem;
+      margin-top: 0.5rem;
+    }
+
+    .principle ul li {
+      font-size: 0.93rem;
+      color: var(--text-dim);
+      margin-bottom: 0.4rem;
+    }
+
+    /* ── Closing ── */
+    .closing {
+      background: linear-gradient(135deg, var(--bg-card), var(--bg-2));
+      border: 1px solid var(--border);
+      padding: 3.5rem;
+      margin-top: 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .closing::before {
+      content: '兵';
+      font-family: 'Noto Serif SC', serif;
+      font-size: 18rem;
+      color: var(--gold-dim);
+      opacity: 0.04;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .closing p {
+      position: relative;
+      z-index: 1;
+      font-size: 1.15rem;
+      font-style: italic;
+      color: var(--text);
+      max-width: 600px;
+      margin: 0 auto 1.5rem;
+    }
+
+    .closing-attr {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0.75;
+    }
+
+    /* ── Tag chips ── */
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 1.5rem 0;
+    }
+
+    .tag {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.62rem;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.7rem;
+      background: var(--bg-card);
+    }
+
+    /* ── Footer ── */
+    footer {
+      padding: 3rem 2rem;
+      text-align: center;
+      border-top: 1px solid var(--border-dim);
+      position: relative;
+      z-index: 1;
+    }
+
+    footer p {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .shift-panel { grid-template-columns: 1fr; }
+      .chapter-header { flex-direction: column; gap: 0.5rem; }
+      .chapter-num { font-size: 2.5rem; }
+      .closing { padding: 2rem 1.5rem; }
+      .factors-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════ HERO -->
+<section class="hero">
+  <div class="hero-kanji" aria-hidden="true">孫子兵法</div>
+  <div class="hero-content">
+    <p class="hero-label">A Strategic Analysis</p>
+    <h1>The <em>Art of War</em><br>and the Security Landscape</h1>
+    <p class="hero-sub">Mapping the conflict between those who seek the crown jewels and those who protect them — before and after the age of AI.</p>
+    <div class="hero-divider"></div>
+  </div>
+  <div class="scroll-hint">Scroll</div>
+</section>
+
+<!-- ══════════════════════════════════════════════ NAV -->
+<nav class="chapter-nav" aria-label="Chapter navigation">
+  <div class="chapter-nav-inner">
+    <span class="nav-label">Chapters</span>
+    <div class="nav-links">
+      <a href="#pre-ai">I. Pre-AI</a>
+      <a href="#shift">II. The Shift</a>
+      <a href="#adaptation">III. Adaptation</a>
+      <a href="#meta">IV. The Arms Race</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+
+<!-- ══════════════════════════════════════════════ SECTION I -->
+<section id="pre-ai" class="section">
+  <div class="container">
+
+    <div class="chapter-header">
+      <div class="chapter-num" aria-hidden="true">一</div>
+      <div class="chapter-titles">
+        <p class="chapter-label">Chapter I</p>
+        <h2 class="chapter-title">The Pre-AI Battlefield<br><em>The Siege War</em></h2>
+      </div>
+    </div>
+
+    <h3><span class="h3-marker" aria-hidden="true"></span>What Kind of War Was It?</h3>
+
+    <p>Before capable AI, the security conflict most closely resembled <strong>classical siege warfare</strong> — the kind Sun Tzu wrote directly about. There were legible fronts. Perimeters mattered. Attackers had to invest significant time, skill, and patience to breach a well-defended target.</p>
+
+    <p>Sun Tzu's Five Factors mapped cleanly onto the landscape of the time:</p>
+
+    <div class="factors-grid" role="list">
+      <div class="factor" role="listitem">
+        <p class="factor-name">Moral Law</p>
+        <span class="factor-kanji">道</span>
+        <p class="factor-desc">Organizational will; security culture</p>
+      </div>
+      <div class="factor" role="listitem">
+        <p class="factor-name">Heaven</p>
+        <span class="factor-kanji">天</span>
+        <p class="factor-desc">Timing: patch cycles, disclosure windows, zero-day drops</p>
+      </div>
+      <div class="factor" role="listitem">
+        <p class="factor-name">Earth</p>
+        <span class="factor-kanji">地</span>
+        <p class="factor-desc">The terrain: network, infrastructure, attack surface</p>
+      </div>
+      <div class="factor" role="listitem">
+        <p class="factor-name">Commander</p>
+        <span class="factor-kanji">將</span>
+        <p class="factor-desc">The CISO and the threat intelligence function</p>
+      </div>
+      <div class="factor" role="listitem">
+        <p class="factor-name">Method</p>
+        <span class="factor-kanji">法</span>
+        <p class="factor-desc">Controls, processes, frameworks</p>
+      </div>
+    </div>
+
+    <p>The critical point: in this era, <strong>both sides were operating at human speed</strong>. Reconnaissance was slow. A phishing campaign took human craft. Exploit development required deep expertise. Lateral movement inside a network unfolded over days or weeks. This mattered enormously — it meant time was on the defender's side: detect, investigate, respond, patch.</p>
+
+    <div class="section-rule"><span class="section-rule-sym" aria-hidden="true">兵</span></div>
+
+    <h3><span class="h3-marker" aria-hidden="true"></span>Why Defender Tactics Worked</h3>
+
+    <div class="quote">
+      <p>He who is prudent and lies in wait for an enemy who is not, will be victorious.</p>
+      <span class="quote-attr">Sun Tzu — The Art of War</span>
+    </div>
+
+    <p>The perimeter model succeeded because of five structural advantages:</p>
+
+    <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.9rem; margin: 1.5rem 0 1.5rem 0; padding-left: 0;">
+      <li style="display: flex; gap: 1rem; align-items: flex-start; color: var(--text-dim); font-size: 0.97rem;">
+        <span style="color: var(--gold); flex-shrink: 0; font-family: 'Inter', sans-serif; font-size: 0.7rem; letter-spacing: 0.1em; padding-top: 0.3rem;">01</span>
+        <span><strong>Terrain advantage</strong> — defenders knew their own ground better than attackers</span>
+      </li>
+      <li style="display: flex; gap: 1rem; align-items: flex-start; color: var(--text-dim); font-size: 0.97rem;">
+        <span style="color: var(--gold); flex-shrink: 0; font-family: 'Inter', sans-serif; font-size: 0.7rem; letter-spacing: 0.1em; padding-top: 0.3rem;">02</span>
+        <span><strong>The skill moat</strong> — sophisticated attacks required sophisticated attackers; the population was limited</span>
+      </li>
+      <li style="display: flex; gap: 1rem; align-items: flex-start; color: var(--text-dim); font-size: 0.97rem;">
+        <span style="color: var(--gold); flex-shrink: 0; font-family: 'Inter', sans-serif; font-size: 0.7rem; letter-spacing: 0.1em; padding-top: 0.3rem;">03</span>
+        <span><strong>Scarcity of zero-days</strong> — exploits were expensive and precious; attackers were selective</span>
+      </li>
+      <li style="display: flex; gap: 1rem; align-items: flex-start; color: var(--text-dim); font-size: 0.97rem;">
+        <span style="color: var(--gold); flex-shrink: 0; font-family: 'Inter', sans-serif; font-size: 0.7rem; letter-spacing: 0.1em; padding-top: 0.3rem;">04</span>
+        <span><strong>Mutual fog of war</strong> — attackers had limited reconnaissance tools; defenders had limited visibility too, but home terrain gave them the edge</span>
+      </li>
+      <li style="display: flex; gap: 1rem; align-items: flex-start; color: var(--text-dim); font-size: 0.97rem;">
+        <span style="color: var(--gold); flex-shrink: 0; font-family: 'Inter', sans-serif; font-size: 0.7rem; letter-spacing: 0.1em; padding-top: 0.3rem;">05</span>
+        <span><strong>Speed parity</strong> — a human attacker at human speed vs. a human defender at human speed</span>
+      </li>
+    </ul>
+
+    <p>In the pre-AI world, the defender's advantage was that <strong>they knew their own terrain deeply</strong> — their systems, their users, their normal patterns — while the attacker had to slowly map it. The knowledge asymmetry favored defense.</p>
+
+    <p>The dominant attacker archetypes — APT groups, nation-states, skilled criminal operators — operated like <strong>special forces</strong>: stealthy, patient, highly skilled, limited in number. Elite attackers. But they were rare.</p>
+
+    <div class="quote">
+      <p>Move swift as the Wind and closely-formed as the Wood. Attack like the Fire and be still as the Mountain.</p>
+      <span class="quote-attr">Sun Tzu — The Art of War</span>
+    </div>
+
+    <p>Elite attackers embodied these qualities. The castle held — not forever, but it held long enough to matter.</p>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════ SECTION II -->
+<section id="shift" class="section">
+  <div class="container">
+
+    <div class="chapter-header">
+      <div class="chapter-num" aria-hidden="true">二</div>
+      <div class="chapter-titles">
+        <p class="chapter-label">Chapter II</p>
+        <h2 class="chapter-title">The Shift<br><em>When the Terrain Mutated</em></h2>
+      </div>
+    </div>
+
+    <div class="quote">
+      <p>Water shapes its course according to the nature of the ground over which it flows; the soldier works out his victory in relation to the foe he is facing. Therefore, just as water retains no constant shape, so in warfare there are no constant conditions.</p>
+      <span class="quote-attr">Sun Tzu — The Art of War</span>
+    </div>
+
+    <p>Post-capable-AI, the terrain itself has mutated. Five structural changes have altered the battlefield:</p>
+
+    <h3><span class="h3-marker" aria-hidden="true"></span>1. The Skill Moat Has Collapsed</h3>
+    <p>What once required APT-level expertise can now be scaffolded by an LLM — phishing script generation, vulnerability research, exploit code, social engineering personas. The army of capable attackers has grown by <strong>orders of magnitude overnight</strong>.</p>
+
+    <h3><span class="h3-marker" aria-hidden="true"></span>2. Speed Has Broken the Equilibrium</h3>
+    <p>Attackers can conduct reconnaissance, generate variants, and iterate at machine speed. The attacker's OODA loop — Observe, Orient, Decide, Act — has compressed dramatically. The defender's has not. Yet.</p>
+
+    <h3><span class="h3-marker" aria-hidden="true"></span>3. Deception Has Become Asymmetrically Powerful</h3>
+
+    <div class="quote">
+      <p>All warfare is based on deception.</p>
+      <span class="quote-attr">Sun Tzu — The Art of War</span>
+    </div>
+
+    <p>Deepfakes, voice cloning, hyper-personalized spearphishing generated at scale, synthetic identities — the AI era makes deception extraordinarily cheap and extraordinarily convincing. The human capacity to distinguish real from synthetic has been <strong>systematically compromised</strong>.</p>
+
+    <h3><span class="h3-marker" aria-hidden="true"></span>4. The Attack Surface Is Now Infinite and Dynamic</h3>
+    <p>Cloud, ephemeral infrastructure, APIs, third-party integrations, LLM-integrated systems — the terrain is no longer a castle with defined walls. It is a <strong>living, mutating organism</strong>.</p>
+
+    <h3><span class="h3-marker" aria-hidden="true"></span>5. AI-Powered OSINT Has Flipped the Knowledge Asymmetry</h3>
+    <p>The attacker can now "know the enemy" — your org, your employees, your systems, your vendors — at a scale and speed that previously only nation-states could manage. The reconnaissance advantage defenders once held has been substantially neutralized.</p>
+
+    <div class="section-rule"><span class="section-rule-sym" aria-hidden="true">謀</span></div>
+
+    <h3><span class="h3-marker" aria-hidden="true"></span>The New Attacker Archetype</h3>
+
+    <div class="shift-panel">
+      <div class="shift-col">
+        <p class="shift-col-label pre">Pre-AI Attacker</p>
+        <ul>
+          <li>Elite special forces — few, skilled, targeted</li>
+          <li>Human-speed reconnaissance</li>
+          <li>Scarce, precious zero-days</li>
+          <li>Campaigns unfolding over weeks</li>
+          <li>High skill barrier to entry</li>
+          <li>Limited deception tooling</li>
+        </ul>
+      </div>
+      <div class="shift-col">
+        <p class="shift-col-label post">Post-AI Attacker</p>
+        <ul>
+          <li>Automated mass armies at zero marginal cost</li>
+          <li>AI-augmented elite operators</li>
+          <li>AI-assisted exploit generation</li>
+          <li>Machine-speed OODA loops</li>
+          <li>Near-zero skill barrier</li>
+          <li>Synthetic media for deception at scale</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="quote">
+      <p>In battle, there are not more than two methods of attack — the direct and the indirect; yet these two in combination give rise to an endless series of maneuvers.</p>
+      <span class="quote-attr">Sun Tzu — The Art of War</span>
+    </div>
+
+    <p>AI gives attackers <strong>infinite indirect methods</strong> — every social engineering variant, every novel malware mutation, every synthetic identity is an indirect attack generated at will. The castle model does not survive this.</p>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════ SECTION III -->
+<section id="adaptation" class="section">
+  <div class="container">
+
+    <div class="chapter-header">
+      <div class="chapter-num" aria-hidden="true">三</div>
+      <div class="chapter-titles">
+        <p class="chapter-label">Chapter III</p>
+        <h2 class="chapter-title">The Defender's Imperative<br><em>Five Principles of Adaptation</em></h2>
+      </div>
+    </div>
+
+    <div class="quote">
+      <p>He will win who knows how to handle both superior and inferior forces.</p>
+      <span class="quote-attr">Sun Tzu — The Art of War</span>
+    </div>
+
+    <p>The defender now faces a superior attacking force in several dimensions — speed, scale, deception capability. The question is how to reconstitute advantage. Five principles emerge.</p>
+
+    <div style="margin-top: 2.5rem; display: flex; flex-direction: column; gap: 1.5rem;">
+
+      <div class="principle">
+        <p class="principle-num">Principle I</p>
+        <h4>Know Your Own Terrain Better Than Anyone</h4>
+        <p>Sun Tzu: <em>"He who exercises no forethought but makes light of his opponents is sure to be captured by them."</em></p>
+        <p>The defender's core remaining advantage is that they have legitimate access to the complete topology of their own terrain. This must be operationalized aggressively:</p>
+        <ul>
+          <li>Comprehensive asset intelligence — you cannot defend what you cannot see</li>
+          <li>Behavioral baselines at machine granularity — know what "normal" looks like so anomalies surface immediately</li>
+          <li>Zero trust as terrain restructuring — eliminate the concept of "inside"; every position must be individually held</li>
+        </ul>
+      </div>
+
+      <div class="principle">
+        <p class="principle-num">Principle II</p>
+        <h4>Match Tempo</h4>
+        <p>The single most dangerous shift is the <strong>speed differential</strong>. An AI-powered attacker iterates faster than a human defender can observe, investigate, and respond.</p>
+        <p>The implication is direct: <strong>automate your own OODA loop</strong>. Detection, triage, initial containment — these cannot be human-speed operations anymore. AI-powered detection and automated response become existential requirements, not enhancements.</p>
+        <p>The defender still doing manual incident response against AI-assisted attackers is the general who brings foot soldiers to a cavalry battle.</p>
+      </div>
+
+      <div class="principle">
+        <p class="principle-num">Principle III</p>
+        <h4>Use Deception Reciprocally</h4>
+        <p>Sun Tzu devotes an entire chapter to deception. It works both ways. Defenders have historically been passive with it — they build walls, they don't mislead. Post-AI, defenders must invest heavily in <strong>active deception</strong>:</p>
+        <ul>
+          <li>Honeypots and deception grids at scale — feed AI-powered reconnaissance false terrain; make attacker mapping expensive and unreliable</li>
+          <li>Canary tokens embedded everywhere — trip wires that fire the moment an attacker touches data they shouldn't</li>
+          <li>Counter-OSINT — deliberately shape the attacker's information environment; put noise in the signal they're harvesting</li>
+        </ul>
+        <div class="quote" style="margin-top: 1.2rem; margin-bottom: 0;">
+          <p>Pretend to be weak, that he may grow arrogant.</p>
+          <span class="quote-attr">Sun Tzu — The Art of War</span>
+        </div>
+      </div>
+
+      <div class="principle">
+        <p class="principle-num">Principle IV</p>
+        <h4>Win the Intelligence War</h4>
+        <p>Sun Tzu's final chapter — <em>On the Use of Spies</em> — argues that superior intelligence is the foundation of all victory:</p>
+        <div class="quote" style="margin-top: 1rem; margin-bottom: 1rem;">
+          <p>It is foreknowledge which enables the wise sovereign and the good general to strike and conquer, and achieve things beyond the reach of ordinary men.</p>
+          <span class="quote-attr">Sun Tzu — The Art of War, Chapter XIII</span>
+        </div>
+        <p>Pre-AI, threat intelligence was reactive. Post-AI, it must become <strong>predictive and offensive</strong>:</p>
+        <ul>
+          <li>AI-powered threat hunting — find attackers already in your environment before they execute</li>
+          <li>Adversarial AI research — understand what AI tools attackers are using; know the enemy's weapons</li>
+          <li>Counter-intelligence on attacker infrastructure</li>
+          <li>Red teaming that matches attacker AI capability — if your red team isn't AI-augmented, you're not modeling the actual threat</li>
+        </ul>
+      </div>
+
+      <div class="principle">
+        <p class="principle-num">Principle V</p>
+        <h4>Redefine Victory</h4>
+        <div class="quote" style="margin-top: 0; margin-bottom: 1rem;">
+          <p>The victorious strategist only seeks battle after the victory has been won, whereas he who is destined to defeat first fights and afterwards looks for victory.</p>
+          <span class="quote-attr">Sun Tzu — The Art of War</span>
+        </div>
+        <p>The old model of security victory was <strong>preventing breach</strong>. That model is obsolete against AI-scale attackers — the breach will happen. The question is what it costs. Defenders must redefine victory as <strong>limiting damage, accelerating recovery, and raising attacker cost beyond their ROI threshold</strong>.</p>
+        <ul>
+          <li>Assume breach architecture — design so that entry yields the attacker as little as possible; segment, vault, minimize blast radius</li>
+          <li>Recovery as a strategic capability — resilience and recovery speed become primary metrics</li>
+          <li>Raising attacker cost — make every attack expensive enough that the economics don't work</li>
+        </ul>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════ SECTION IV -->
+<section id="meta" class="section">
+  <div class="container">
+
+    <div class="chapter-header">
+      <div class="chapter-num" aria-hidden="true">四</div>
+      <div class="chapter-titles">
+        <p class="chapter-label">Chapter IV</p>
+        <h2 class="chapter-title">The Meta-Frame<br><em>Every Move Has a Counter</em></h2>
+      </div>
+    </div>
+
+    <div class="quote">
+      <p>Do not repeat the tactics which have gained you one victory, but let your methods be regulated by the infinite variety of circumstances.</p>
+      <span class="quote-attr">Sun Tzu — The Art of War</span>
+    </div>
+
+    <p>The AI transformation is not a one-time shift — it is a <strong>new rate of change</strong>. The tactics that work today against AI-powered attacks will fail against next-generation AI-powered attacks. The defender's job is not to find a permanent solution; it is to maintain the <strong>capacity for continuous adaptation</strong>.</p>
+
+    <h3><span class="h3-marker" aria-hidden="true"></span>What That Looks Like Organizationally</h3>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border: 1px solid var(--border); margin: 2rem 0; overflow: hidden;">
+      <div style="background: var(--bg-card); padding: 1.6rem;">
+        <p style="font-family: 'Inter', sans-serif; font-size: 0.62rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.9rem;">Security Culture</p>
+        <p style="font-size: 0.93rem; color: var(--text-dim); margin: 0;">Sun Tzu's "moral law" — an organization where every employee is a sensor and understands the threat is qualitatively more resilient. This is a <em>strategic</em> asset.</p>
+      </div>
+      <div style="background: var(--bg-card); padding: 1.6rem;">
+        <p style="font-family: 'Inter', sans-serif; font-size: 0.62rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.9rem;">Experimentation Infrastructure</p>
+        <p style="font-size: 0.93rem; color: var(--text-dim); margin: 0;">The ability to rapidly test new defensive techniques, run AI-assisted red teams continuously, and iterate on controls without bureaucratic drag.</p>
+      </div>
+      <div style="background: var(--bg-card); padding: 1.6rem;">
+        <p style="font-family: 'Inter', sans-serif; font-size: 0.62rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.9rem;">AI-Native Security Operations</p>
+        <p style="font-size: 0.93rem; color: var(--text-dim); margin: 0;">Not AI bolted onto existing SOC workflows, but security operations built from the ground up around AI capabilities — a different architecture entirely.</p>
+      </div>
+      <div style="background: var(--bg-card); padding: 1.6rem;">
+        <p style="font-family: 'Inter', sans-serif; font-size: 0.62rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.9rem;">Strategic Patience + Tactical Speed</p>
+        <p style="font-size: 0.93rem; color: var(--text-dim); margin: 0;">Sun Tzu's balance of the patient general and the swift force — deliberate at the strategic level, automated at the tactical level.</p>
+      </div>
+    </div>
+
+    <div class="quote">
+      <p>Opportunities multiply as they are seized.</p>
+      <span class="quote-attr">Sun Tzu — The Art of War</span>
+    </div>
+
+    <p>The defenders who move first to operationalize AI in their defensive posture will build institutional capability, data advantages, and detection models that <strong>compound over time</strong>. The defender who waits for the technology to mature is ceding that compounding advantage to the attacker.</p>
+
+    <div class="section-rule"><span class="section-rule-sym" aria-hidden="true">勝</span></div>
+
+    <div class="closing">
+      <p>Pre-AI security was a castle war — hold the perimeter, know your walls, outlast the siege. Post-AI security is maneuver warfare at machine speed — no fixed front, continuous movement, intelligence-driven, where the winning side is the one that adapts faster and knows more about the battle in real time.</p>
+      <p style="font-size: 1rem; color: var(--text-dim); font-style: normal;">Sun Tzu wrote for exactly this kind of war.<br>The defenders just need to recognize which war they're actually in.</p>
+      <p class="closing-attr">孫子兵法 &mdash; The Art of War</p>
+    </div>
+
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>A strategic analysis mapping cybersecurity to Sun Tzu's principles &mdash; pre and post the age of AI</p>
+</footer>
+
+</body>
+</html>

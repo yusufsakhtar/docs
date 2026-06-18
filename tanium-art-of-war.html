@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tanium &amp; The New Battlefield</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&family=Noto+Serif+SC:wght@400;700&display=swap');
+
+    :root {
+      --bg:          #0c0d10;
+      --bg-2:        #101217;
+      --bg-card:     #14161c;
+      --border:      #252830;
+      --border-dim:  #1c1e25;
+      --gold:        #c9a84c;
+      --gold-dim:    #7a612a;
+      --gold-glow:   rgba(201, 168, 76, 0.07);
+      --orange:      #e8712a;
+      --orange-dim:  rgba(232, 113, 42, 0.10);
+      --orange-mid:  #a04f1e;
+      --text:        #e4e2db;
+      --text-dim:    #888580;
+      --text-muted:  #4e4c55;
+      --blue:        #5b9cf6;
+      --green:       #4ec994;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-size: 19px;
+      line-height: 1.78;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 5rem 2rem;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 70% 55% at 50% 38%, rgba(232,113,42,0.08) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 35% at 15% 75%, rgba(201,168,76,0.05) 0%, transparent 55%),
+        radial-gradient(ellipse 40% 30% at 85% 70%, rgba(91,156,246,0.04) 0%, transparent 55%);
+      pointer-events: none;
+    }
+
+    .hero-kanji {
+      font-family: 'Noto Serif SC', serif;
+      font-size: clamp(5rem, 14vw, 11rem);
+      color: var(--orange-mid);
+      opacity: 0.1;
+      letter-spacing: 0.25em;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      white-space: nowrap;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .hero-content { position: relative; z-index: 1; max-width: 720px; }
+
+    .hero-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 1.6rem;
+      opacity: 0.9;
+    }
+
+    .hero h1 {
+      font-family: 'Crimson Pro', serif;
+      font-weight: 300;
+      font-size: clamp(2.4rem, 6vw, 5rem);
+      line-height: 1.12;
+      color: var(--text);
+      margin-bottom: 1.2rem;
+    }
+
+    .hero h1 em { font-style: italic; color: var(--orange); }
+    .hero h1 .gold { color: var(--gold); font-style: normal; }
+
+    .hero-sub {
+      font-size: clamp(1rem, 2vw, 1.18rem);
+      color: var(--text-dim);
+      font-weight: 300;
+      font-style: italic;
+      max-width: 580px;
+      margin: 0 auto 3rem;
+    }
+
+    .hero-divider {
+      width: 90px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--orange), transparent);
+      margin: 0 auto;
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      opacity: 0.35;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .scroll-hint::after {
+      content: '';
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(180deg, var(--orange-mid), transparent);
+    }
+
+    /* ── NAV ── */
+    .chapter-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(12, 13, 16, 0.93);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-dim);
+      padding: 0.85rem 2rem;
+    }
+
+    .chapter-nav-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 2.5rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .chapter-nav-inner::-webkit-scrollbar { display: none; }
+
+    .nav-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--orange);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .nav-links { display: flex; gap: 1.8rem; }
+
+    .nav-links a {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--orange); }
+
+    /* ── LAYOUT ── */
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    /* ── SECTIONS ── */
+    .section {
+      padding: 5.5rem 0;
+      border-bottom: 1px solid var(--border-dim);
+      position: relative;
+      z-index: 1;
+    }
+
+    .section:last-child { border-bottom: none; }
+
+    /* ── CHAPTER HEADER ── */
+    .chapter-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.8rem;
+      margin-bottom: 3.5rem;
+    }
+
+    .chapter-num {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 3.8rem;
+      color: var(--orange-mid);
+      opacity: 0.3;
+      line-height: 1;
+      flex-shrink: 0;
+      margin-top: 0.15rem;
+    }
+
+    .chapter-titles { flex: 1; }
+
+    .chapter-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.63rem;
+      font-weight: 600;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 0.6rem;
+      opacity: 0.9;
+    }
+
+    .chapter-title {
+      font-family: 'Crimson Pro', serif;
+      font-weight: 300;
+      font-size: clamp(1.9rem, 4vw, 2.7rem);
+      line-height: 1.18;
+      color: var(--text);
+    }
+
+    .chapter-title em { font-style: italic; color: var(--orange); }
+    .chapter-title .gold { color: var(--gold); font-style: normal; }
+
+    /* ── SUBHEADINGS ── */
+    h3 {
+      font-family: 'Crimson Pro', serif;
+      font-size: 1.45rem;
+      font-weight: 600;
+      color: var(--text);
+      margin: 2.8rem 0 1rem;
+    }
+
+    h3 .h3-marker {
+      display: inline-block;
+      width: 16px;
+      height: 2px;
+      background: var(--orange);
+      vertical-align: middle;
+      margin-right: 0.7rem;
+      position: relative;
+      top: -2px;
+    }
+
+    /* ── PROSE ── */
+    p { color: var(--text); margin-bottom: 1.4rem; font-weight: 300; }
+    p:last-child { margin-bottom: 0; }
+    strong { font-weight: 600; color: var(--text); }
+
+    /* ── QUOTES ── */
+    .quote {
+      position: relative;
+      margin: 2.5rem 0;
+      padding: 1.6rem 2rem 1.6rem 2.5rem;
+      background: var(--gold-glow);
+      border-left: 2px solid var(--gold-dim);
+    }
+
+    .quote::before {
+      content: '\201C';
+      font-family: 'Crimson Pro', serif;
+      font-size: 4.2rem;
+      color: var(--gold-dim);
+      opacity: 0.35;
+      position: absolute;
+      top: -0.6rem;
+      left: 0.55rem;
+      line-height: 1;
+    }
+
+    .quote p {
+      font-style: italic;
+      font-size: 1.08rem;
+      color: var(--text);
+      margin: 0;
+      padding-left: 0.5rem;
+    }
+
+    .quote-attr {
+      display: block;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-top: 0.8rem;
+      padding-left: 0.5rem;
+      opacity: 0.75;
+    }
+
+    /* ── CALLOUT ── */
+    .callout {
+      background: var(--orange-dim);
+      border-left: 2px solid var(--orange);
+      padding: 1.4rem 1.8rem;
+      margin: 2rem 0;
+    }
+
+    .callout-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 0.6rem;
+    }
+
+    .callout p {
+      font-size: 1rem;
+      color: var(--text);
+      margin: 0;
+    }
+
+    /* ── CAPABILITY CARDS ── */
+    .cap-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      margin: 2.5rem 0;
+      overflow: hidden;
+    }
+
+    .cap-card {
+      background: var(--bg-card);
+      padding: 1.8rem 2rem;
+      position: relative;
+    }
+
+    .cap-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--orange), transparent);
+    }
+
+    .cap-num {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 0.6rem;
+    }
+
+    .cap-title {
+      font-family: 'Crimson Pro', serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.7rem;
+    }
+
+    .cap-card p {
+      font-size: 0.95rem;
+      color: var(--text-dim);
+      margin: 0;
+    }
+
+    /* ── INSIGHT BLOCKS ── */
+    .insight {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      padding: 2rem 2.2rem;
+      margin-bottom: 1.4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .insight::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: linear-gradient(180deg, var(--orange), var(--orange-mid));
+    }
+
+    .insight-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 0.5rem;
+    }
+
+    .insight h4 {
+      font-family: 'Crimson Pro', serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.9rem;
+    }
+
+    .insight p {
+      font-size: 0.97rem;
+      color: var(--text-dim);
+      margin-bottom: 0.7rem;
+    }
+
+    .insight p:last-child { margin-bottom: 0; }
+
+    /* ── TECH NOTE ── */
+    .tech-note {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background: var(--bg-2);
+      border: 1px solid var(--border-dim);
+      padding: 0.8rem 1.2rem;
+      margin: 1rem 0;
+      display: flex;
+      gap: 0.8rem;
+      align-items: flex-start;
+    }
+
+    .tech-note::before {
+      content: '⬡';
+      color: var(--orange);
+      flex-shrink: 0;
+      font-size: 0.75rem;
+      margin-top: 0.1rem;
+    }
+
+    /* ── SECTION RULE ── */
+    .section-rule {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      margin: 3.5rem 0;
+    }
+
+    .section-rule::before,
+    .section-rule::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border-dim);
+    }
+
+    .section-rule-sym {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.2rem;
+      color: var(--orange-mid);
+      opacity: 0.45;
+    }
+
+    /* ── SYNTHESIS TABLE ── */
+    .synth-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 2rem 0;
+      font-size: 0.95rem;
+    }
+
+    .synth-table thead tr {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .synth-table th {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 0.8rem 1rem;
+      text-align: left;
+    }
+
+    .synth-table td {
+      padding: 1rem 1rem;
+      border-bottom: 1px solid var(--border-dim);
+      vertical-align: top;
+      color: var(--text-dim);
+    }
+
+    .synth-table tr:last-child td { border-bottom: none; }
+
+    .synth-table td:first-child {
+      color: var(--orange);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+
+    .synth-table td:nth-child(2) {
+      color: var(--text);
+      font-style: italic;
+    }
+
+    /* ── CLOSING ── */
+    .closing {
+      background: linear-gradient(135deg, var(--bg-card), var(--bg-2));
+      border: 1px solid var(--border);
+      padding: 4rem;
+      margin-top: 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .closing::before {
+      content: '知';
+      font-family: 'Noto Serif SC', serif;
+      font-size: 20rem;
+      color: var(--orange-mid);
+      opacity: 0.04;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .closing p {
+      position: relative;
+      z-index: 1;
+      font-size: 1.18rem;
+      font-style: italic;
+      color: var(--text);
+      max-width: 640px;
+      margin: 0 auto 1.5rem;
+    }
+
+    .closing-attr {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--orange);
+      opacity: 0.7;
+    }
+
+    /* ── LIST STYLES ── */
+    .prose-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin: 1.5rem 0;
+    }
+
+    .prose-list li {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      color: var(--text-dim);
+      font-size: 0.97rem;
+    }
+
+    .prose-list li .li-num {
+      color: var(--orange);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      flex-shrink: 0;
+      padding-top: 0.32rem;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 3rem 2rem;
+      text-align: center;
+      border-top: 1px solid var(--border-dim);
+      position: relative;
+      z-index: 1;
+    }
+
+    footer p {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 640px) {
+      .cap-grid { grid-template-columns: 1fr; }
+      .chapter-header { flex-direction: column; gap: 0.5rem; }
+      .chapter-num { font-size: 2.5rem; }
+      .closing { padding: 2.5rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════ HERO -->
+<section class="hero">
+  <div class="hero-kanji" aria-hidden="true">知彼知己</div>
+  <div class="hero-content">
+    <p class="hero-label">Strategic Analysis &mdash; Post-AI Defense</p>
+    <h1><em>Tanium</em> and the<br><span class="gold">New Battlefield</span></h1>
+    <p class="hero-sub">What Tanium's architecture uniquely enables in an era where attackers move at machine speed and the defender's edge comes from knowing the terrain better than anyone.</p>
+    <div class="hero-divider"></div>
+  </div>
+  <div class="scroll-hint">Scroll</div>
+</section>
+
+<!-- ══════════════════════ NAV -->
+<nav class="chapter-nav" aria-label="Chapter navigation">
+  <div class="chapter-nav-inner">
+    <span class="nav-label">Capabilities</span>
+    <div class="nav-links">
+      <a href="#fleet-oracle">I. The Fleet Oracle</a>
+      <a href="#deep-sentinel">II. The Deep Sentinel</a>
+      <a href="#war-table">III. The Distributed War Table</a>
+      <a href="#vanguard">IV. The Intelligence Vanguard</a>
+      <a href="#synthesis">V. Synthesis</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+
+<!-- ══════════════════════ PREAMBLE -->
+<section class="section">
+  <div class="container">
+    <p>In the Art of War analysis, we identified five imperatives for defenders in the post-AI security landscape: know your terrain better than anyone, match the attacker's tempo, use deception reciprocally, win the intelligence war, and redefine what victory means. Each of these imperatives requires capabilities that most security platforms can only approximate.</p>
+    <p>Tanium's architecture — its linear chain topology, deep endpoint residency, fleet-wide query speed, and position at the world's highest-stakes organizations — maps onto these imperatives with unusual precision. Not because Tanium was designed around Sun Tzu, but because the architectural choices that make Tanium distinctively powerful are the same choices that determine who wins the post-AI security war.</p>
+    <p>This analysis examines four architectural dimensions of Tanium's platform and the specific strategic capabilities each one unlocks — capabilities that either don't exist in conventional security architectures, or exist only at a fraction of the fidelity and speed.</p>
+  </div>
+</section>
+
+<!-- ══════════════════════ SECTION I: FLEET ORACLE -->
+<section id="fleet-oracle" class="section">
+  <div class="container">
+
+    <div class="chapter-header">
+      <div class="chapter-num" aria-hidden="true">一</div>
+      <div class="chapter-titles">
+        <p class="chapter-label">Capability I &mdash; Real-Time Fleet Questions</p>
+        <h2 class="chapter-title">The Fleet Oracle<br><em>Knowing the Terrain in Seconds</em></h2>
+      </div>
+    </div>
+
+    <p>Tanium can ask a question of every endpoint in the fleet and receive a complete, aggregated answer in under 15 seconds. This is not a performance optimization — it is an architectural property that changes the category of problems you can solve. The question becomes: what do you ask, and how often?</p>
+
+    <p>The key design insight is <strong>low cardinality</strong>. A question designed to return a small set of possible answers — a count, a yes/no, a small enumeration — can be run continuously, cached via Tanium Data Service harvesting, and consumed at essentially zero marginal cost. The question "how many endpoints have process X running?" costs almost nothing. "What is running on all endpoints?" costs everything. The art is in the question design.</p>
+
+    <div class="quote">
+      <p>The opportunity of defeating the enemy is provided by the enemy himself.</p>
+      <span class="quote-attr">Sun Tzu — The Art of War</span>
+    </div>
+
+    <p>This is the core unlock: every attacker technique leaves a footprint on endpoints. A footprint that can be expressed as a low-cardinality question. When that question is harvested on a schedule, you've created a trip wire — not a SIEM alert on streamed telemetry, but a direct query against live endpoint state. The difference is significant. The trip wire doesn't depend on telemetry pipelines staying healthy. It queries the source.</p>
+
+    <div class="section-rule"><span class="section-rule-sym" aria-hidden="true">問</span></div>
+
+    <h3><span class="h3-marker" aria-hidden="true"></span>What This Specifically Unlocks</h3>
+
+    <div class="insight">
+      <p class="insight-label">Unlock 01</p>
+      <h4>A Fleet of Distributed Tripwires, At No Infrastructure Cost</h4>
+      <p>Design a library of low-cardinality questions, each targeting a known attacker technique or indicator: a suspicious registry key, a process ancestry pattern, a listening port that shouldn't exist, a service name from a known tool. Harvest each question on a schedule via TDS. When any answer deviates from its established baseline, you have a signal — not from a SIEM ingesting data, but from the endpoint itself.</p>
+      <p>The scale of this is underappreciated. A portfolio of 500 harvested questions covering the MITRE ATT&CK technique library, running continuously across a 100,000-endpoint fleet, costs Tanium almost nothing architecturally. The linear chain means it's not 500 × 100,000 individual queries hitting a central server. The compute distributes. You've built a million-endpoint detection mesh without deploying a single additional tool.</p>
+    </div>
+
+    <div class="insight">
+      <p class="insight-label">Unlock 02</p>
+      <h4>Matching AI Attacker Speed — Detection at Machine Tempo</h4>
+      <p>The central problem of post-AI defense is speed differential: AI-powered attackers iterate and adapt faster than human defenders can observe, investigate, and respond. The OODA loop is broken when detection takes hours and attackers pivot in minutes.</p>
+      <p>Tanium's sub-15-second fleet query is the raw material for closing this gap. When a new IOC is published — a file hash, a C2 IP, a registry artifact — you can sweep the entire fleet for it in seconds. Not "begin a scan that completes overnight." Sweep now. If any endpoint has been compromised, you know within a query cycle. The response timeline collapses from hours to under a minute. This is the only way to match AI-powered attack tempo: automated detection that runs at the speed of the platform, not the speed of human triage.</p>
+    </div>
+
+    <div class="insight">
+      <p class="insight-label">Unlock 03</p>
+      <h4>Temporal Baselining — The Fleet's Memory of Itself</h4>
+      <p>TDS harvesting does something deeper than provide real-time answers. Over time, it creates a temporal record of fleet state: what the answers were yesterday, last week, last month. This is the foundation of behavioral anomaly detection at fleet scale.</p>
+      <p>The critical insight is that anomaly detection over fleet-wide answers is dramatically cheaper and more reliable than anomaly detection over raw endpoint telemetry. "The count of endpoints running PowerShell with encoded command arguments jumped from 3 to 47 between the 9am and 10am harvest" is a high-signal, low-noise alert. It doesn't require ingesting gigabytes of process telemetry. The question was designed to surface exactly this kind of deviation. You built the detector into the question.</p>
+      <div class="tech-note">The TDS harvest schedule determines your detection latency. A question harvested every 5 minutes gives you 5-minute detection latency on any technique it covers. For the highest-priority indicators, this approaches real-time without the infrastructure overhead of real-time streaming.</div>
+    </div>
+
+    <div class="insight">
+      <p class="insight-label">Unlock 04</p>
+      <h4>Proactive Terrain Mapping — Knowing Before the Attacker Does</h4>
+      <p>Sun Tzu's most fundamental principle is knowing your own terrain. In practice, most organizations don't. Shadow IT, unmanaged endpoints, outdated configurations, forgotten services — these are the gaps attackers exploit. Tanium's fleet query closes those gaps before the attacker finds them.</p>
+      <p>"How many endpoints have RDP enabled?" "Which machines have software X installed that shouldn't?" "Where are admin shares open?" These questions, run on a schedule, give defenders a continuously refreshed map of their own terrain — including the parts that shouldn't be there. The defender who can answer these questions in seconds is operating at a categorically different level than the one who finds out during an incident.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════ SECTION II: DEEP SENTINEL -->
+<section id="deep-sentinel" class="section">
+  <div class="container">
+
+    <div class="chapter-header">
+      <div class="chapter-num" aria-hidden="true">二</div>
+      <div class="chapter-titles">
+        <p class="chapter-label">Capability II &mdash; Endpoint Depth</p>
+        <h2 class="chapter-title">The Deep Sentinel<br><em>History, Behavior, and the Endpoint's Inner Life</em></h2>
+      </div>
+    </div>
+
+    <p>Tanium's client-side modules — Recorder, Index, Performance, and their counterparts — do something no external scanner or SIEM can do: they live inside the endpoint, with kernel-level access to what the endpoint is actually doing, and they accumulate history of it. The endpoint isn't just a query target. It's a database of its own behavior.</p>
+
+    <p>Recorder captures process execution with full lineage, network connections with the process that initiated them, file system events, registry changes. Index builds a continuously updated inverted index of the full file system. Performance maintains CPU, memory, and disk history at granular intervals. Together, these modules give defenders something that was previously only available post-breach, with forensic tooling deployed under incident conditions: a continuous, deep, historical record of endpoint behavior.</p>
+
+    <div class="quote">
+      <p>He who exercises no forethought but makes light of his opponents is sure to be captured by them.</p>
+      <span class="quote-attr">Sun Tzu — The Art of War</span>
+    </div>
+
+    <div class="section-rule"><span class="section-rule-sym" aria-hidden="true">察</span></div>
+
+    <h3><span class="h3-marker" aria-hidden="true"></span>What This Specifically Unlocks</h3>
+
+    <div class="insight">
+      <p class="insight-label">Unlock 05</p>
+      <h4>The Forensic Time Machine Is Already Deployed</h4>
+      <p>In traditional incident response, the first act after detection is forensic collection: deploy agents, acquire memory, pull logs, try to reconstruct what happened. This takes hours, sometimes days — and the attacker has had that time to cover their tracks, pivot further, or complete their objective.</p>
+      <p>With Recorder running continuously, this problem is eliminated. When you detect an incident — whether from a Tanium trip wire, a SIEM alert, or external intelligence — the forensic record already exists on the endpoint. Process lineage going back days or weeks. Network connections with timestamps and the process that initiated them. File system events. The attacker cannot retroactively erase what Recorder captured before they knew they were detected. The response timeline compresses from days to minutes because the collection phase is already done.</p>
+    </div>
+
+    <div class="insight">
+      <p class="insight-label">Unlock 06</p>
+      <h4>Process Lineage as an Attacker Fingerprint</h4>
+      <p>Most attacker techniques have a characteristic process ancestry signature. cmd.exe spawned by WINWORD.EXE indicates a macro executing a command shell. PowerShell spawned by a browser indicates a drive-by download executing code. mshta.exe spawned by a scheduled task indicates a common living-off-the-land technique. These patterns are nearly impossible to fake without triggering the very detection they're trying to avoid.</p>
+      <p>Recorder captures this lineage continuously. Tanium questions can query it fleet-wide: "Show me all endpoints where a cmd.exe was spawned by an Office process in the last 24 hours." That question runs in seconds across the entire fleet, with Recorder's local data as the source. You've built a MITRE ATT&CK detection into a 15-second fleet query, backed by ground truth from the endpoint itself.</p>
+      <div class="tech-note">Process lineage queries are particularly powerful against living-off-the-land (LOTL) attacks — a dominant post-AI attacker technique, since AI can generate scripts using legitimate system binaries. Lineage is one of the few signals that remains meaningful when the binaries themselves are trusted.</div>
+    </div>
+
+    <div class="insight">
+      <p class="insight-label">Unlock 07</p>
+      <h4>Machine-Specific Behavioral Baselines</h4>
+      <p>A server that typically runs 8 processes and makes 50 outbound connections per hour is very different from a developer workstation that runs 80 processes and makes 500 connections. Fleet-average baselines are noisy and miss real attacks. Machine-specific baselines catch them.</p>
+      <p>Because each endpoint has its own historical data — Performance telemetry, Recorder history, network connection logs — you can build anomaly detection against the endpoint's own baseline, not a fleet average. An endpoint that suddenly starts making 10x its own historical outbound connections is anomalous regardless of whether that count is unremarkable in absolute terms. This level of behavioral profiling requires persistent, endpoint-resident history — which is exactly what Tanium's client modules provide.</p>
+    </div>
+
+    <div class="insight">
+      <p class="insight-label">Unlock 08</p>
+      <h4>Pre-Compromise Detection — Catching the Hunt Before the Strike</h4>
+      <p>Sophisticated attackers — especially AI-augmented ones — conduct extensive reconnaissance before they execute. They enumerate Active Directory, probe network shares, test credentials quietly, map the environment. This activity leaves traces. Unusual LDAP queries from a workstation. Port scanning from an internal IP. Credential testing against service accounts at odd hours.</p>
+      <p>With Recorder's continuous capture and Tanium's fleet query capability, these pre-execution signals are queryable. "Show me endpoints that made unusual LDAP queries in the last 48 hours." "Which machines accessed file shares they've never accessed before?" Catching attackers in the reconnaissance phase — before they achieve their objective — is the highest-value defense. It's the equivalent of Sun Tzu winning before the battle is fought. Recorder's history is what makes this possible.</p>
+    </div>
+
+    <div class="cap-grid">
+      <div class="cap-card">
+        <p class="cap-num">Recorder</p>
+        <p class="cap-title">Process · Network · File · Registry</p>
+        <p>Continuous kernel-level capture of endpoint behavior. The forensic record that exists before the incident is declared. The foundation of process lineage detection and pre-compromise hunting.</p>
+      </div>
+      <div class="cap-card">
+        <p class="cap-num">Index</p>
+        <p class="cap-title">Inverted File System Index</p>
+        <p>The endpoint's complete file system, indexed locally and queryable in seconds fleet-wide via Reveal. Searching billions of files across hundreds of thousands of endpoints in under 60 seconds. Critical for IOC sweeping on file hashes and paths.</p>
+      </div>
+      <div class="cap-card">
+        <p class="cap-num">Performance</p>
+        <p class="cap-title">CPU · Memory · Disk History</p>
+        <p>The historical performance record of each endpoint. The basis for machine-specific behavioral anomaly detection — catching the resource-consumption signature of cryptominers, data exfiltration staging, and lateral movement tooling.</p>
+      </div>
+      <div class="cap-card">
+        <p class="cap-num">Respond</p>
+        <p class="cap-title">Live Forensics · Signals · Isolation</p>
+        <p>Real-time threat response built on top of Recorder's data. YARA/IOC Signals that fire on live endpoint state. Instant network isolation via package deployment. The action layer that turns detection into containment in seconds.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════ SECTION III: DISTRIBUTED WAR TABLE -->
+<section id="war-table" class="section">
+  <div class="container">
+
+    <div class="chapter-header">
+      <div class="chapter-num" aria-hidden="true">三</div>
+      <div class="chapter-titles">
+        <p class="chapter-label">Capability III &mdash; The Combination</p>
+        <h2 class="chapter-title">The Distributed War Table<br><em>A Database That Fights Back</em></h2>
+      </div>
+    </div>
+
+    <p>Fleet-wide real-time query capability and deep endpoint-resident data are each powerful individually. Their combination creates something that has no precise analog in conventional security architecture: <strong>a distributed database where the compute runs at the data, not the other way around</strong>.</p>
+
+    <p>In the SIEM model — the dominant security data architecture — you move all data to a central location and then query it. This works, but it has a fundamental cost: the data volume is enormous, the pipeline is fragile, the storage is expensive, and the act of centralizing sensitive telemetry creates its own security risk. Tanium inverts this. Data stays on the endpoint. Questions are executed at the source. Only answers move.</p>
+
+    <div class="callout">
+      <p class="callout-label">The Core Inversion</p>
+      <p>In the SIEM model: move all data centrally, then query. In the Tanium model: send the query to the data, return only the answer. At 100,000 endpoints with rich Recorder telemetry, the difference in data movement is measured in terabytes versus kilobytes per query.</p>
+    </div>
+
+    <div class="section-rule"><span class="section-rule-sym" aria-hidden="true">謀</span></div>
+
+    <h3><span class="h3-marker" aria-hidden="true"></span>What This Specifically Unlocks</h3>
+
+    <div class="insight">
+      <p class="insight-label">Unlock 09</p>
+      <h4>Threat Hunting as Distributed Query — SIEM Without the SIEM</h4>
+      <p>Traditional threat hunting requires ingesting endpoint telemetry into a centralized data store and writing queries against it. The pipeline must be healthy. The data must have been ingested before the hunt begins. Storage and compute costs scale linearly with data volume and fleet size.</p>
+      <p>Tanium's multi-sensor questions are effectively distributed queries against a federated database where each endpoint is a shard. A question asking for process name, parent process name, and outbound network connections filtered by a specific process ancestry pattern runs that computation on each endpoint and returns only the matches. No pre-ingestion required. No pipeline dependencies. The hunt executes against live data, including data that has never been sent anywhere. The threat hunting capability this enables is both faster and more comprehensive than any SIEM-based approach — because the data was never lossy to begin with.</p>
+      <div class="tech-note">Sensor combinations in Tanium questions approximate SQL joins executed at the shard level. "Get Process Name, Process Parent, Network Connection Destination from all endpoints where Process Name contains 'powershell' and Process Parent Name contains 'svchost'" — this is a distributed filter-and-project query against Recorder's local data, returned in seconds.</div>
+    </div>
+
+    <div class="insight">
+      <p class="insight-label">Unlock 10</p>
+      <h4>Lateral Movement Detection — Fleet-Scale Temporal Correlation</h4>
+      <p>Lateral movement is one of the hardest attacker behaviors to detect because it requires correlating events across multiple endpoints over time. Endpoint A authenticates to Endpoint B. Shortly after, a new service appears on Endpoint B. Then Endpoint B authenticates to Endpoint C. No single endpoint exhibits the full pattern.</p>
+      <p>The distributed database model, combined with Tanium's scheduled harvesting, enables this correlation without centralizing data. Harvest authentication events and new service installations on a schedule. When the harvested data shows an authentication event from IP X to IP Y correlated temporally with a service installation on IP Y — and then an authentication from IP Y to IP Z — the pattern is visible in the aggregated answers, not in raw endpoint telemetry. You're correlating answers, not gigabytes of logs. The detection runs on harvested fleet state, not a data lake.</p>
+    </div>
+
+    <div class="insight">
+      <p class="insight-label">Unlock 11</p>
+      <h4>Set Operations at Fleet Scale — The "What Shouldn't Be Here" Query</h4>
+      <p>One of the most powerful categories of threat detection is the set difference: things that are present but shouldn't be. Processes not in the approved software inventory. Accounts with admin rights that aren't in the privileged account list. Network connections to IP ranges outside the approved egress list. Services running on ports not in the documented configuration baseline.</p>
+      <p>Each of these is a set difference operation: (what exists) minus (what is approved). At fleet scale, with a central scanner, this is expensive and slow. With Tanium's distributed query, you ask the question, the endpoint does the local evaluation against its known state, and you get only the outliers back. "Get running processes from all machines where process name is not in approved software list" is a question that runs in 15 seconds and returns exactly the signal you need. No excess data. The fleet's own knowledge of its baseline becomes the filter.</p>
+    </div>
+
+    <div class="insight">
+      <p class="insight-label">Unlock 12</p>
+      <h4>AI-Augmented Threat Hunting Against Live Endpoint Data</h4>
+      <p>This is the most forward-looking unlock. If you can generate Tanium questions from natural-language threat descriptions — and LLMs are already capable of translating "look for signs of MITRE T1055 Process Injection" into a multi-sensor Tanium question — then you've created an AI-powered threat hunter that interrogates live endpoint data at fleet scale in seconds.</p>
+      <p>The architecture is already there. Tanium's question language is structured and learnable. The endpoint data is rich and queryable. An AI that can translate threat intelligence reports, incident briefings, or MITRE technique descriptions into Tanium questions is running threat hunts on the entire fleet in the time it takes a human analyst to open their query editor. This is the post-AI defender matching the post-AI attacker: AI-generated attack techniques hunted by AI-generated detection queries, executing against ground truth endpoint data in real time.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════ SECTION IV: INTELLIGENCE VANGUARD -->
+<section id="vanguard" class="section">
+  <div class="container">
+
+    <div class="chapter-header">
+      <div class="chapter-num" aria-hidden="true">四</div>
+      <div class="chapter-titles">
+        <p class="chapter-label">Capability IV &mdash; Global Presence</p>
+        <h2 class="chapter-title">The Intelligence Vanguard<br><em>On the Front Lines of Every High-Stakes Battlefield</em></h2>
+      </div>
+    </div>
+
+    <p>Tanium runs on most of the largest companies in the United States, all branches of the US Department of Defense, federal civilian agencies, foreign defense organizations, and the world's largest financial institutions and critical infrastructure operators. These are simultaneously the most resource-rich and the most aggressively targeted organizations in existence.</p>
+
+    <p>This fact is not incidental to Tanium's security position. It is perhaps the most strategically significant property the platform possesses. The organizations that determine the frontier of cyber conflict — where the most sophisticated nation-state actors aim their most advanced capabilities — are the organizations where Tanium has endpoint-level presence.</p>
+
+    <div class="quote">
+      <p>It is foreknowledge which enables the wise sovereign and the good general to strike and conquer, and achieve things beyond the reach of ordinary men.</p>
+      <span class="quote-attr">Sun Tzu — The Art of War, Chapter XIII: On the Use of Spies</span>
+    </div>
+
+    <div class="section-rule"><span class="section-rule-sym" aria-hidden="true">情</span></div>
+
+    <h3><span class="h3-marker" aria-hidden="true"></span>What This Specifically Unlocks</h3>
+
+    <div class="insight">
+      <p class="insight-label">Unlock 13</p>
+      <h4>First Sight on Frontier Attacks</h4>
+      <p>When a sophisticated APT group launches a campaign against DoD contractors, or a nation-state actor begins targeting financial system infrastructure, Tanium endpoints are present at those organizations. The attack techniques, the specific TTPs, the lateral movement patterns, the persistence mechanisms — these appear in Tanium telemetry before they appear in any threat intelligence feed, any public disclosure, or any analyst report.</p>
+      <p>This is not a marginal intelligence advantage. The gap between "first seen in Tanium telemetry" and "published in threat intelligence" can be measured in weeks or months. That gap represents the window during which every other organization is vulnerable to techniques Tanium has already observed. The platform's presence at the front lines of the most consequential cyber conflicts makes it the earliest warning system in existence for the attacks that actually matter.</p>
+    </div>
+
+    <div class="insight">
+      <p class="insight-label">Unlock 14</p>
+      <h4>The Intelligence Flywheel</h4>
+      <p>New attack observed at Organization A → detection developed and validated → deployed as a new question, sensor, or Signal to all Tanium customers → Organization B is now protected against an attack they haven't encountered yet. This flywheel is not theoretical — it's the structural consequence of Tanium's customer footprint.</p>
+      <p>The flywheel compounds. The more high-value targets in the Tanium customer base, the richer the threat intelligence. The richer the threat intelligence, the better the detections. The better the detections, the more value Tanium provides to high-value targets. The network effects of being the dominant platform at the world's highest-stakes organizations create a defensive intelligence advantage that is difficult for any competitor to replicate without a similar customer base.</p>
+    </div>
+
+    <div class="insight">
+      <p class="insight-label">Unlock 15</p>
+      <h4>Collective Defense at Sovereign Scale — The Trusted Query Network</h4>
+      <p>Tanium's Trusted Query Network (patent US8910237) was built for exactly this scenario. Organizations participate in a federated query network and can issue questions across all participants — "has any participant seen this file hash, this IP, this registry key?" — with no participant ever seeing another's raw data. Only anonymized, aggregated answers are shared. The architecture is specifically designed to prevent any central entity from correlating individual participant data.</p>
+      <p>Applied to Tanium's actual customer base, this capability is extraordinary. Imagine a question issued simultaneously across the DoD, the federal civilian agencies, the five largest US banks, and allied defense organizations: "Has any endpoint in this network seen a connection to this IP in the last 30 days?" The answer returns in seconds, anonymized, across millions of endpoints spanning some of the most sensitive computing environments on the planet. This is collective defense at a scale and speed that has never previously been achievable — and the infrastructure to do it is already built into the platform.</p>
+      <div class="tech-note">The TQN model answers a key question about the post-AI era: how do defenders share threat intelligence fast enough to be useful when AI-powered attacks move at machine speed? The answer is anonymized, federated, real-time query — not weekly threat feed publications or analyst reports that take days to produce.</div>
+    </div>
+
+    <div class="insight">
+      <p class="insight-label">Unlock 16</p>
+      <h4>Ground Truth on AI-Powered Attacks</h4>
+      <p>The security industry is currently working from simulations and red team exercises to understand what AI-powered attacks look like in the wild. This is useful, but it is not the same as observing actual AI-assisted nation-state operations targeting hardened government and defense infrastructure.</p>
+      <p>Tanium, by virtue of its position at those organizations, will accumulate ground truth on what sophisticated AI-augmented attacks actually look like when they encounter real, hardened defenses. What patterns does AI-generated lateral movement produce? What does an AI-crafted phishing chain look like in process telemetry? How does AI-assisted reconnaissance differ behaviorally from human reconnaissance? The answers to these questions are only available in real attack data against real targets — and Tanium is present at those targets. This empirical foundation is the basis of building AI-powered defenses that actually work against the real threat, not simulated versions of it.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════ SECTION V: SYNTHESIS -->
+<section id="synthesis" class="section">
+  <div class="container">
+
+    <div class="chapter-header">
+      <div class="chapter-num" aria-hidden="true">五</div>
+      <div class="chapter-titles">
+        <p class="chapter-label">Synthesis</p>
+        <h2 class="chapter-title">The Compounding Advantage<br><em>How the Four Capabilities Reinforce Each Other</em></h2>
+      </div>
+    </div>
+
+    <p>Each of the four architectural capabilities is powerful in isolation. Their combination is greater than the sum of the parts — and this is where Tanium's strategic position becomes genuinely difficult for adversaries to outmaneuver.</p>
+
+    <table class="synth-table">
+      <thead>
+        <tr>
+          <th>Tanium Capability</th>
+          <th>Sun Tzu Principle</th>
+          <th>Post-AI Strategic Unlock</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Fleet Oracle</td>
+          <td><em>"Know when to fight and when not to fight"</em></td>
+          <td>Real-time terrain awareness — you know your own ground in seconds, continuously. Tripwires that match AI attacker tempo.</td>
+        </tr>
+        <tr>
+          <td>Deep Sentinel</td>
+          <td><em>"Use local guides who know every path"</em></td>
+          <td>Endpoint-resident history means forensic data exists before the incident. Pre-compromise detection catches attackers during reconnaissance. Behavioral baselines per machine, not per fleet average.</td>
+        </tr>
+        <tr>
+          <td>Distributed War Table</td>
+          <td><em>"Winning the battle before it is fought"</em></td>
+          <td>Threat hunting and lateral movement detection without centralizing data. AI-generated queries running against live fleet data in seconds. SIEM-class analysis at a fraction of the data movement cost.</td>
+        </tr>
+        <tr>
+          <td>Intelligence Vanguard</td>
+          <td><em>"Foreknowledge as the foundation of all victory"</em></td>
+          <td>First sight on frontier attacks. Intelligence flywheel from the world's highest-value targets. Collective defense across sovereign organizations via TQN. Ground truth on real AI-powered attacks.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="section-rule"><span class="section-rule-sym" aria-hidden="true">勝</span></div>
+
+    <h3><span class="h3-marker" aria-hidden="true"></span>The Compounding Loop</h3>
+
+    <p>The four capabilities form a reinforcing loop. The Intelligence Vanguard provides ground truth on how real attackers operate. That ground truth informs better questions — questions that can be designed as precise, low-cardinality trip wires. Those questions, running continuously via the Fleet Oracle, are evaluated against the Deep Sentinel's endpoint-resident history, catching attacker behaviors that no external scanner could see. The results, surfaced through the Distributed War Table, enable threat hunting that finds the attacks before they complete — using techniques observed from the Intelligence Vanguard's unique vantage point. The loop closes and tightens with every cycle.</p>
+
+    <p>This is what Sun Tzu means by "opportunities multiply as they are seized." Tanium's position at the front lines of the highest-stakes cyber conflicts creates intelligence that makes the platform's detection capabilities better. Better detection capabilities make Tanium more valuable to the highest-stakes organizations. Broader presence at those organizations deepens the intelligence position. Each advantage feeds the next.</p>
+
+    <div class="quote">
+      <p>Opportunities multiply as they are seized.</p>
+      <span class="quote-attr">Sun Tzu — The Art of War</span>
+    </div>
+
+    <h3><span class="h3-marker" aria-hidden="true"></span>The Defender's Edge in the Post-AI Era</h3>
+
+    <p>In the Art of War analysis, we argued that the central challenge of post-AI defense is adapting to a battlefield where attackers have gained speed, scale, and deception capabilities that break the assumptions underlying traditional perimeter defense. The five imperatives we identified — know your terrain, match tempo, use deception, win the intelligence war, redefine victory — are all addressed, directly or structurally, by Tanium's architecture.</p>
+
+    <ul class="prose-list">
+      <li><span class="li-num">01</span><span><strong>Know your terrain:</strong> Fleet Oracle plus Deep Sentinel gives defenders real-time, historically grounded knowledge of every endpoint — the kind of terrain knowledge Sun Tzu considered the prerequisite of all victory.</span></li>
+      <li><span class="li-num">02</span><span><strong>Match tempo:</strong> Sub-15-second fleet sweep, automated harvesting, and AI-generatable questions mean detection and initial response can operate at machine speed — closing the gap with AI-powered attackers.</span></li>
+      <li><span class="li-num">03</span><span><strong>Use deception:</strong> Tanium's rogue endpoint detection (US10230743) uses deliberately malformed traffic as bait — an active deception mechanism built into the platform's security architecture.</span></li>
+      <li><span class="li-num">04</span><span><strong>Win the intelligence war:</strong> The Intelligence Vanguard and TQN are purpose-built for this — first sight on frontier attacks, collective defense at sovereign scale, empirical ground truth on how real adversaries operate.</span></li>
+      <li><span class="li-num">05</span><span><strong>Redefine victory:</strong> Assume-breach architecture becomes practical when Recorder provides continuous forensic capture and Respond enables instant isolation. Victory isn't preventing breach — it's minimizing dwell time and blast radius.</span></li>
+    </ul>
+
+    <div class="closing">
+      <p>The platform that can ask the right question of a million endpoints in fifteen seconds, back it with weeks of endpoint behavioral history, correlate answers into actionable intelligence without moving a terabyte of data — and do all of this informed by what it has seen at the most consequential cyber battlefields in the world — is not just better equipped for the post-AI era.</p>
+      <p style="font-size: 1rem; font-style: normal; color: var(--text-dim);">It is operating from a fundamentally different strategic position than any defender working with tools designed for the pre-AI battlefield. The terrain has changed. The architecture has to match it.</p>
+      <p class="closing-attr">知彼知己，百戰不殆 &mdash; Know the enemy and know yourself; in a hundred battles you will never be defeated</p>
+    </div>
+
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>An analysis of Tanium's architectural capabilities mapped to post-AI security strategy &mdash; informed by Sun Tzu's Art of War</p>
+</footer>
+
+</body>
+</html>
